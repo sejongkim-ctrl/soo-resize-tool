@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>수壽 홍보물 리사이즈 스튜디오</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Pretendard', 'Noto Sans KR', sans-serif;
+      background: #f7f4f2;
+      min-height: 100vh;
+      padding: 40px 20px 60px;
+      color: #1a1a1a;
+    }
+
+    .container { max-width: 600px; margin: 0 auto; }
+
+    /* 헤더 */
+    .header { text-align: center; margin-bottom: 32px; }
+    .header .brand { font-size: 13px; color: #891C21; font-weight: 700; letter-spacing: 0.08em; margin-bottom: 6px; }
+    .header h1 { font-size: 22px; font-weight: 800; color: #1a1a1a; margin-bottom: 6px; }
+    .header p { font-size: 13px; color: #888; }
+
+    /* 업로드 영역 */
+    .drop-zone {
+      background: #fff;
+      border: 2px dashed #ddd;
+      border-radius: 16px;
+      padding: 40px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 24px;
+    }
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: #891C21;
+      background: #fdf8f7;
+    }
+    .drop-zone .upload-icon { font-size: 36px; margin-bottom: 10px; }
+    .drop-zone .upload-title { font-size: 15px; font-weight: 700; color: #1a1a1a; margin-bottom: 4px; }
+    .drop-zone .upload-sub { font-size: 12px; color: #aaa; }
+    .drop-zone .upload-sub span { color: #891C21; font-weight: 600; }
+    #file-input { display: none; }
+
+    /* 섹션 타이틀 */
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #aaa;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    /* 사이즈 선택 카드 그룹 */
+    .size-section { margin-bottom: 20px; }
+
+    .size-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .size-card {
+      background: #fff;
+      border: 1.5px solid #e8e8e8;
+      border-radius: 12px;
+      padding: 14px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+      user-select: none;
+    }
+    .size-card:hover { border-color: #c5a774; background: #fdfaf6; }
+    .size-card.selected {
+      border-color: #891C21;
+      background: #fdf5f5;
+    }
+    .size-card .card-icon {
+      margin: 0 auto 8px;
+      background: #f0f0f0;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .size-card.selected .card-icon { background: #f5e8e8; }
+    .size-card .card-name { font-size: 12px; font-weight: 700; color: #1a1a1a; margin-bottom: 2px; }
+    .size-card .card-dims { font-size: 10px; color: #aaa; }
+    .size-card .card-tag {
+      display: inline-block;
+      margin-top: 5px;
+      font-size: 9px;
+      padding: 2px 6px;
+      border-radius: 99px;
+      background: #f0f0f0;
+      color: #888;
+      font-weight: 600;
+    }
+    .size-card.selected .card-tag { background: #f5e0e0; color: #891C21; }
+
+    /* 커스텀 사이즈 */
+    .custom-row {
+      background: #fff;
+      border: 1.5px solid #e8e8e8;
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .custom-row label { font-size: 12px; font-weight: 700; color: #888; white-space: nowrap; }
+    .custom-row input {
+      width: 72px;
+      border: 1.5px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 13px;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .custom-row input:focus { border-color: #891C21; }
+    .custom-row .sep { font-size: 14px; color: #ccc; font-weight: 700; }
+    .custom-row .add-btn {
+      margin-left: auto;
+      background: #1a1a1a;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+    .custom-row .add-btn:hover { background: #333; }
+
+    /* 커스텀 추가된 태그 */
+    .custom-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .custom-tag {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: #f5e8e8;
+      border: 1px solid #e0c4c4;
+      border-radius: 99px;
+      padding: 4px 10px 4px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #891C21;
+      cursor: default;
+    }
+    .custom-tag .remove {
+      cursor: pointer;
+      color: #c07070;
+      font-size: 14px;
+      line-height: 1;
+      margin-left: 2px;
+    }
+    .custom-tag .remove:hover { color: #891C21; }
+
+    /* 변환 버튼 */
+    .convert-btn {
+      width: 100%;
+      background: #891C21;
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 24px;
+      transition: background 0.15s;
+      display: none;
+    }
+    .convert-btn:hover { background: #6e1419; }
+    .convert-btn.visible { display: block; }
+
+    /* 결과 */
+    .results { margin-top: 24px; display: flex; flex-direction: column; gap: 10px; }
+
+    .result-card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    .result-card .thumb-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+    .result-card .thumb {
+      width: 36px;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid #eee;
+      display: block;
+    }
+    .result-card .thumb.square { width: 48px; height: 48px; }
+    .result-card .thumb.landscape { width: 80px; height: 45px; }
+    .result-card .info { flex: 1; min-width: 0; }
+    .result-card .r-name { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #1a1a1a; }
+    .result-card .r-dims { font-size: 11px; color: #aaa; margin-top: 2px; }
+    .result-card .r-dims .arrow { color: #891C21; font-weight: 700; }
+    .dl-btn {
+      background: #891C21;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.15s;
+    }
+    .dl-btn:hover { background: #6e1419; }
+
+    .dl-all-btn {
+      width: 100%;
+      background: #1a1a1a;
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 8px;
+      display: none;
+      transition: background 0.15s;
+    }
+    .dl-all-btn:hover { background: #333; }
+
+    .note { font-size: 11px; color: #bbb; text-align: center; margin-top: 28px; line-height: 1.8; }
+
+    canvas { display: none; }
+
+    /* 파일 선택됨 표시 */
+    .file-selected {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: #fff;
+      border: 1.5px solid #e8e8e8;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      font-size: 13px;
+    }
+    .file-selected .file-icon { font-size: 20px; }
+    .file-selected .file-info { flex: 1; }
+    .file-selected .file-name { font-weight: 700; color: #1a1a1a; }
+    .file-selected .file-count { font-size: 11px; color: #aaa; }
+    .file-selected .change-btn {
+      font-size: 11px;
+      color: #891C21;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="brand">수壽 홍보물 도구</div>
+    <h1>이미지 사이즈 변환기</h1>
+    <p>원하는 규격을 선택하고 이미지를 업로드하면 자동 변환됩니다</p>
+  </div>
+
+  <!-- 업로드 -->
+  <div class="drop-zone" id="drop-zone">
+    <div class="upload-icon">🖼️</div>
+    <div class="upload-title">이미지를 끌어다 놓거나 클릭해서 선택</div>
+    <div class="upload-sub">PNG · JPG 지원 &nbsp;·&nbsp; <span>여러 장 동시 가능</span></div>
+  </div>
+  <input type="file" id="file-input" accept="image/*" multiple>
+
+  <div class="file-selected" id="file-selected">
+    <div class="file-icon">📂</div>
+    <div class="file-info">
+      <div class="file-name" id="sel-name"></div>
+      <div class="file-count" id="sel-count"></div>
+    </div>
+    <div class="change-btn" id="change-btn">파일 변경</div>
+  </div>
+
+  <!-- 기본 제공 사이즈 -->
+  <div class="size-section">
+    <div class="section-label">기본 홍보물 규격</div>
+    <div class="size-grid" id="preset-grid"></div>
+  </div>
+
+  <!-- 특수 용도 사이즈 -->
+  <div class="size-section">
+    <div class="section-label">특수 용도 규격</div>
+    <div class="size-grid" id="special-grid"></div>
+  </div>
+
+  <!-- 커스텀 사이즈 -->
+  <div class="size-section">
+    <div class="section-label">직접 입력</div>
+    <div class="custom-row">
+      <label>가로</label>
+      <input type="number" id="cw" placeholder="예) 700" min="1">
+      <span class="sep">×</span>
+      <label>세로</label>
+      <input type="number" id="ch" placeholder="예) 1280" min="1">
+      <button class="add-btn" id="add-custom">추가</button>
+    </div>
+    <div class="custom-tags" id="custom-tags"></div>
+  </div>
+
+  <!-- 변환 버튼 -->
+  <button class="convert-btn" id="convert-btn">선택한 사이즈로 변환하기</button>
+
+  <!-- 결과 -->
+  <div class="results" id="results"></div>
+  <button class="dl-all-btn" id="dl-all-btn">전체 다운로드</button>
+
+  <p class="note">
+    모든 변환은 기기 내에서만 처리됩니다. 서버로 전송되지 않습니다.<br>
+    원본 비율과 다를 경우 중앙 기준으로 자동 크롭됩니다.
+  </p>
+</div>
+
+<canvas id="canvas"></canvas>
+
+<script>
+  // ── 사이즈 정의 ──────────────────────────────
+  const PRESETS = [
+    { id: 'sq',   name: '정방형',       w: 1080, h: 1080, tag: 'SNS 피드',       shape: 'square' },
+    { id: 'land', name: '가로형',       w: 1920, h: 1080, tag: '사이니지·유튜브', shape: 'landscape' },
+    { id: 'port', name: '세로형',       w: 1080, h: 1920, tag: '사이니지·스토리', shape: 'portrait' },
+  ];
+
+  const SPECIALS = [
+    { id: 'toss',   name: '토스 프론트',    w: 700,  h: 1280, tag: '결제 단말기',  shape: 'portrait' },
+    { id: 'biz',    name: '비즈보드',       w: 1029, h: 258,  tag: '카카오 광고',  shape: 'landscape' },
+    { id: 'feed45', name: '인스타 피드',    w: 1080, h: 1350, tag: '4:5 세로',     shape: 'portrait' },
+  ];
+
+  // ── 상태 ─────────────────────────────────────
+  let selectedIds = new Set();
+  let customSizes = [];   // [{ id, w, h }]
+  let uploadedFiles = [];
+  let convertedItems = [];
+
+  // ── 아이콘 그리기 ─────────────────────────────
+  function shapeIcon(w, h, selected) {
+    const ratio = w / h;
+    let iw, ih;
+    if (ratio >= 1) {
+      iw = 32; ih = Math.round(32 / ratio);
+    } else {
+      ih = 32; iw = Math.round(32 * ratio);
+    }
+    const bg = selected ? '#f5e8e8' : '#f0f0f0';
+    const fill = selected ? '#d4a0a0' : '#ccc';
+    return `<div class="card-icon" style="width:40px;height:40px;background:${bg};">
+      <svg width="${iw}" height="${ih}" viewBox="0 0 ${iw} ${ih}">
+        <rect width="${iw}" height="${ih}" rx="2" fill="${fill}"/>
+      </svg>
+    </div>`;
+  }
+
+  // ── 카드 렌더 ─────────────────────────────────
+  function renderGrid(items, containerId) {
+    const grid = document.getElementById(containerId);
+    grid.innerHTML = '';
+    items.forEach(item => {
+      const sel = selectedIds.has(item.id);
+      const card = document.createElement('div');
+      card.className = 'size-card' + (sel ? ' selected' : '');
+      card.dataset.id = item.id;
+      card.innerHTML = `
+        ${shapeIcon(item.w, item.h, sel)}
+        <div class="card-name">${item.name}</div>
+        <div class="card-dims">${item.w} × ${item.h}</div>
+        <span class="card-tag">${item.tag}</span>
+      `;
+      card.addEventListener('click', () => toggleSize(item.id));
+      grid.appendChild(card);
+    });
+  }
+
+  function toggleSize(id) {
+    if (selectedIds.has(id)) selectedIds.delete(id);
+    else selectedIds.add(id);
+    renderAll();
+    updateConvertBtn();
+  }
+
+  function renderAll() {
+    renderGrid(PRESETS, 'preset-grid');
+    renderGrid(SPECIALS, 'special-grid');
+    renderCustomTags();
+  }
+
+  // ── 커스텀 사이즈 ─────────────────────────────
+  document.getElementById('add-custom').addEventListener('click', () => {
+    const w = parseInt(document.getElementById('cw').value);
+    const h = parseInt(document.getElementById('ch').value);
+    if (!w || !h || w < 1 || h < 1) { alert('가로/세로 값을 입력해주세요.'); return; }
+    const id = `custom_${w}_${h}`;
+    if (customSizes.find(c => c.id === id)) return;
+    customSizes.push({ id, w, h, name: `${w}×${h}`, tag: '직접 입력', shape: w >= h ? 'landscape' : 'portrait' });
+    selectedIds.add(id);
+    document.getElementById('cw').value = '';
+    document.getElementById('ch').value = '';
+    renderCustomTags();
+    updateConvertBtn();
+  });
+
+  function renderCustomTags() {
+    const wrap = document.getElementById('custom-tags');
+    wrap.innerHTML = '';
+    customSizes.forEach(c => {
+      const tag = document.createElement('div');
+      tag.className = 'custom-tag';
+      tag.innerHTML = `${c.w} × ${c.h} <span class="remove" data-id="${c.id}">×</span>`;
+      tag.querySelector('.remove').addEventListener('click', () => {
+        customSizes = customSizes.filter(x => x.id !== c.id);
+        selectedIds.delete(c.id);
+        renderCustomTags();
+        updateConvertBtn();
+      });
+      wrap.appendChild(tag);
+    });
+  }
+
+  // ── 파일 업로드 ───────────────────────────────
+  const dropZone = document.getElementById('drop-zone');
+  const fileInput = document.getElementById('file-input');
+
+  dropZone.addEventListener('click', () => fileInput.click());
+  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault(); dropZone.classList.remove('dragover');
+    setFiles(e.dataTransfer.files);
+  });
+  fileInput.addEventListener('change', () => setFiles(fileInput.files));
+  document.getElementById('change-btn').addEventListener('click', () => fileInput.click());
+
+  function setFiles(files) {
+    uploadedFiles = Array.from(files).filter(f => f.type.startsWith('image/'));
+    if (!uploadedFiles.length) return;
+    const sel = document.getElementById('file-selected');
+    sel.style.display = 'flex';
+    document.getElementById('sel-name').textContent =
+      uploadedFiles.length === 1 ? uploadedFiles[0].name : `${uploadedFiles[0].name} 외 ${uploadedFiles.length - 1}장`;
+    document.getElementById('sel-count').textContent = `총 ${uploadedFiles.length}장 선택됨`;
+    dropZone.style.display = 'none';
+    updateConvertBtn();
+  }
+
+  function updateConvertBtn() {
+    const btn = document.getElementById('convert-btn');
+    const totalSelected = selectedIds.size;
+    if (uploadedFiles.length > 0 && totalSelected > 0) {
+      btn.classList.add('visible');
+      btn.textContent = `${totalSelected}가지 사이즈로 변환하기`;
+    } else {
+      btn.classList.remove('visible');
+    }
+  }
+
+  // ── 변환 ──────────────────────────────────────
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d');
+
+  document.getElementById('convert-btn').addEventListener('click', async () => {
+    const allSizes = [...PRESETS, ...SPECIALS, ...customSizes].filter(s => selectedIds.has(s.id));
+    const results = document.getElementById('results');
+    results.innerHTML = '';
+    convertedItems = [];
+
+    for (const file of uploadedFiles) {
+      const img = await loadImage(file);
+      for (const size of allSizes) {
+        const blob = await resizeImage(img, size.w, size.h);
+        const baseName = file.name.replace(/\.[^.]+$/, '');
+        const newName = `${baseName}_${size.w}x${size.h}.png`;
+        const url = URL.createObjectURL(blob);
+        convertedItems.push({ url, name: newName });
+        appendResult(url, file.name, img.naturalWidth, img.naturalHeight, size.w, size.h, newName, size.shape);
+      }
+    }
+
+    document.getElementById('dl-all-btn').style.display =
+      convertedItems.length > 1 ? 'block' : 'none';
+  });
+
+  function loadImage(file) {
+    return new Promise(resolve => {
+      const img = new Image();
+      const reader = new FileReader();
+      reader.onload = e => { img.onload = () => resolve(img); img.src = e.target.result; };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function resizeImage(img, tw, th) {
+    canvas.width = tw; canvas.height = th;
+    const sr = img.naturalWidth / img.naturalHeight;
+    const dr = tw / th;
+    let sx, sy, sw, sh;
+    if (sr > dr) {
+      sh = img.naturalHeight; sw = sh * dr;
+      sx = (img.naturalWidth - sw) / 2; sy = 0;
+    } else {
+      sw = img.naturalWidth; sh = sw / dr;
+      sx = 0; sy = (img.naturalHeight - sh) / 2;
+    }
+    ctx.clearRect(0, 0, tw, th);
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, tw, th);
+    return new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+  }
+
+  function appendResult(thumbUrl, origName, origW, origH, tw, th, newName, shape) {
+    const card = document.createElement('div');
+    card.className = 'result-card';
+
+    const thumbClass = shape === 'square' ? 'thumb square' : shape === 'landscape' ? 'thumb landscape' : 'thumb';
+    const img = document.createElement('img');
+    img.className = thumbClass;
+    img.src = thumbUrl;
+
+    const info = document.createElement('div');
+    info.className = 'info';
+    info.innerHTML = `
+      <div class="r-name">${newName}</div>
+      <div class="r-dims">${origW}×${origH} <span class="arrow">→</span> ${tw}×${th}</div>
+    `;
+
+    const btn = document.createElement('button');
+    btn.className = 'dl-btn';
+    btn.textContent = '다운로드';
+    btn.addEventListener('click', () => download(thumbUrl, newName));
+
+    card.appendChild(img);
+    card.appendChild(info);
+    card.appendChild(btn);
+    document.getElementById('results').appendChild(card);
+  }
+
+  function download(url, name) {
+    const a = document.createElement('a'); a.href = url; a.download = name; a.click();
+  }
+
+  document.getElementById('dl-all-btn').addEventListener('click', () => {
+    convertedItems.forEach(({ url, name }, i) => setTimeout(() => download(url, name), i * 80));
+  });
+
+  // 초기 렌더
+  renderAll();
+</script>
+</body>
+</html>
